@@ -30,46 +30,52 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Escribe una pregunta antes de enviar.' }, { status: 400 })
   }
 
-  const apiKey = process.env.OPENAI_API_KEY
+  const apiKey = process.env.GEMINI_API_KEY
 
   if (!apiKey) {
     return NextResponse.json({ advice: makeLocalAdvice(question) })
   }
 
   try {
-    const response = await fetch('https://api.openai.com/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${apiKey}`,
-      },
-      body: JSON.stringify({
-        model: 'gpt-3.5-turbo',
-        messages: [
-          {
-            role: 'system',
-            content: 'Eres un coach amable que responde en español con consejos prácticos y acogedores.',
+    const response = await fetch(
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-lite-latest:generateContent?key=" + process.env.GEMINI_API_KEY,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          contents: [
+            {
+              parts: [
+                {
+                  text: `Eres un coach amable que responde en español con consejos prácticos y acogedores. Responde con un consejo breve y útil para la siguiente pregunta:\n${question}`,
+                },
+              ],
+            },
+          ],
+          generationConfig: {
+            temperature: 0.8,
+            maxOutputTokens: 250,
           },
-          {
-            role: 'user',
-            content: `Dame un consejo breve y útil para esta pregunta: ${question}`,
-          },
-        ],
-        temperature: 0.8,
-        max_tokens: 250,
-      }),
-    })
+        }),
+      }
+    )
 
+    const data = await response.json().catch(() => null)
     if (!response.ok) {
-      throw new Error('API de OpenAI no respondió correctamente')
+      const message = data?.error?.message || `API de Gemini no respondió correctamente (${response.status})`
+      throw new Error(message)
     }
 
-    const data = await response.json()
-    const advice = data?.choices?.[0]?.message?.content?.trim() || makeLocalAdvice(question)
+    const advice =
+      data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() ||
+      makeLocalAdvice(question)
 
     return NextResponse.json({ advice })
   } catch (error) {
-    return NextResponse.json({ advice: makeLocalAdvice(question), error: 'No se pudo usar OpenAI. Se muestra una respuesta local.' })
+    const message = error instanceof Error ? error.message : 'Error inesperado de Gemini.'
+    return NextResponse.json({ advice: makeLocalAdvice(question), error: `No se pudo usar Gemini: ${message}` })
   }
 }
 

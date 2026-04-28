@@ -35,6 +35,7 @@ export default function AdviceForm() {
         }
 
         setAdvice(data.advice ?? 'Lo siento, no se pudo generar una respuesta.')
+        setError(data.error ?? null)
       } catch (error) {
         setError(error instanceof Error ? error.message : 'Error inesperado.')
       }
@@ -64,9 +65,10 @@ export default function AdviceForm() {
         </div>
       </form>
 
-      {error ? (
+      {error && (
         <div className="rounded-3xl border border-rose-200 bg-rose-50 p-6 text-rose-800">{error}</div>
-      ) : advice ? (
+      )}
+      {advice ? (
         <div className="rounded-[2rem] border border-slate-200 bg-slate-950/95 p-8 text-white shadow-xl shadow-slate-950/20">
           <p className="text-sm uppercase tracking-[0.25em] text-rose-300">Respuesta de tu coach</p>
           <div className="mt-4 space-y-4 text-lg leading-8">
