@@ -1,7 +1,13 @@
 import { NextResponse } from 'next/server'
 
+type ChatMessage = {
+  role: 'user' | 'assistant'
+  content: string
+}
+
 type AdviceRequest = {
   question?: string
+  history?: ChatMessage[]
 }
 
 function makeLocalAdvice(question: string) {
@@ -25,6 +31,7 @@ function makeLocalAdvice(question: string) {
 export async function POST(request: Request) {
   const body: AdviceRequest = await request.json().catch(() => ({}))
   const question = String(body.question ?? '').trim()
+  const history = Array.isArray(body.history) ? body.history.slice(-12) : []
 
   if (!question) {
     return NextResponse.json({ error: 'Escribe una pregunta antes de enviar.' }, { status: 400 })
@@ -36,9 +43,20 @@ export async function POST(request: Request) {
     return NextResponse.json({ advice: makeLocalAdvice(question) })
   }
 
+  const historyText = history
+    .map((message) => {
+      const speaker = message.role === 'user' ? 'Usuario' : 'Coach'
+      return `${speaker}: ${message.content}`
+    })
+    .join('\n')
+
+  const promptText = `Eres un coach amable que responde en español con consejos prácticos y acogedores. Responde con un consejo breve y útil. ${
+    historyText ? `Aquí tienes el historial de conversación:\n${historyText}\n\n` : ''
+  }Nueva pregunta: ${question}`
+
   try {
     const response = await fetch(
-      "https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-lite-latest:generateContent?key=" + process.env.GEMINI_API_KEY,
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-lite-latest:generateContent?key=${apiKey}`,
       {
         method: 'POST',
         headers: {
@@ -49,7 +67,7 @@ export async function POST(request: Request) {
             {
               parts: [
                 {
-                  text: `Eres un coach amable que responde en español con consejos prácticos y acogedores. Responde con un consejo breve y útil para la siguiente pregunta:\n${question}`,
+                  text: promptText,
                 },
               ],
             },
