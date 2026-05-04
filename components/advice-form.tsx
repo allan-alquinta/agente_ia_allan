@@ -13,6 +13,7 @@ export default function AdviceForm() {
   const [advice, setAdvice] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [history, setHistory] = useState<ChatMessage[]>([])
+  const [isHydrated, setIsHydrated] = useState(false)
   const [isPending, startTransition] = useTransition()
 
   useEffect(() => {
@@ -24,6 +25,7 @@ export default function AdviceForm() {
         window.localStorage.removeItem('advice-history')
       }
     }
+    setIsHydrated(true)
   }, [])
 
   const saveHistory = (nextHistory: ChatMessage[]) => {
@@ -84,12 +86,6 @@ export default function AdviceForm() {
     window.localStorage.removeItem('advice-history')
   }
 
-  // Combine history with current advice for display
-  const displayMessages = [...history]
-  if (advice) {
-    displayMessages.push({ role: 'assistant', content: advice })
-  }
-
   return (
     <div className="flex h-full flex-col gap-6 p-4 sm:p-6">
       {/* Header */}
@@ -97,10 +93,10 @@ export default function AdviceForm() {
         <div className="flex-1">
           <h2 className="text-lg font-semibold text-foreground">Conversa con tu Coach</h2>
           <p className="text-xs text-muted-foreground">
-            {history.length > 0 ? `${Math.ceil(history.length / 2)} mensajes en esta sesión` : 'Inicia tu consulta'}
+            {isHydrated && history.length > 0 ? `${Math.ceil(history.length / 2)} mensajes en esta sesión` : 'Inicia tu consulta'}
           </p>
         </div>
-        {history.length > 0 && (
+        {isHydrated && history.length > 0 && (
           <button
             type="button"
             onClick={handleReset}
@@ -114,7 +110,7 @@ export default function AdviceForm() {
       {/* Messages Area */}
       <div className="flex-1 overflow-y-auto rounded-xl bg-secondary/20 p-3 sm:p-4">
         <MessageList
-          messages={history.slice(-10)}
+          messages={isHydrated ? history.slice(-10) : []}
           isLoading={isPending && !advice}
         />
       </div>
