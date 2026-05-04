@@ -2,43 +2,93 @@ import AdviceForm from '../components/advice-form'
 
 export default function HomePage() {
   return (
-    <main className="min-h-screen bg-[#f8efe7] text-slate-900">
-      <div className="mx-auto max-w-6xl px-6 py-16 sm:px-8 lg:px-12">
-        <div className="mx-auto mb-12 max-w-3xl rounded-3xl border border-slate-200 bg-white/90 p-10 shadow-xl shadow-slate-200/30 backdrop-blur-xl">
-          <div className="flex items-center justify-center gap-3 text-slate-900">
-            <div className="flex h-14 w-14 items-center justify-center rounded-3xl bg-rose-100 text-rose-600 shadow-inner shadow-rose-200/70">
-              <span className="text-2xl">✨</span>
-            </div>
-            <div>
-              <p className="text-sm uppercase tracking-[0.25em] text-rose-500">Asesoría con IA</p>
-              <h1 className="mt-3 text-4xl font-semibold sm:text-5xl">Pregúntale a tu entrenador de IA</h1>
-            </div>
+    <main className="min-h-screen bg-gradient-to-br from-background via-background to-secondary/20">
+      <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
+        {/* Header */}
+        <div className="mb-12 space-y-2">
+          <div className="flex items-center gap-3">
+            <div className="h-10 w-10 rounded-full bg-gradient-to-br from-primary to-accent" />
+            <h1 className="text-3xl font-bold text-foreground sm:text-4xl">
+              Tu Coach IA Personal
+            </h1>
           </div>
-          <p className="mt-8 max-w-2xl text-lg leading-8 text-slate-600">
-            Escribe cualquier duda sobre carrera, relaciones, crecimiento personal o desafíos de la vida. La IA te dará una respuesta clara, cercana y práctica.
+          <p className="text-muted-foreground">
+            Consejos claros y prácticos sobre carrera, relaciones y crecimiento personal
           </p>
         </div>
 
-        <div className="grid gap-8 lg:grid-cols-[1.4fr_1fr] lg:items-start">
-          <div className="rounded-[2rem] border border-slate-200 bg-white/80 p-8 shadow-xl shadow-slate-200/40 backdrop-blur-xl">
-            <AdviceForm />
-          </div>
-          <div className="rounded-[2rem] border border-slate-200 bg-rose-50/80 p-8 shadow-xl shadow-rose-200/30 backdrop-blur-xl">
-            <div className="space-y-4">
-              <p className="text-sm uppercase tracking-[0.3em] text-rose-500">Inspiración</p>
-              <h2 className="text-2xl font-semibold text-slate-900">Qué incluye esta app</h2>
-              <ul className="space-y-3 text-slate-700">
-                <li>Formulario de asesoramiento con experiencia móvil primero.</li>
-                <li>Botón de acción cálido con estado de carga.</li>
-                <li>Tarjeta de respuesta clara con animación de escritura.</li>
-                <li>Estilo moderno, limpio y acogedor.</li>
+        {/* Main Chat Area */}
+        <div className="grid gap-6 lg:grid-cols-[1fr_1.2fr]">
+          {/* Left Sidebar */}
+          <div className="order-2 space-y-4 lg:order-1">
+            <div className="rounded-2xl border border-border bg-card p-6 shadow-sm hover:shadow-md transition-shadow">
+              <h3 className="mb-4 text-sm font-semibold uppercase tracking-wide text-primary">
+                Temas disponibles
+              </h3>
+              <ul className="space-y-2 text-sm text-muted-foreground">
+                <li className="flex items-center gap-2">
+                  <span className="inline-flex h-2 w-2 rounded-full bg-accent" />
+                  Desarrollo de carrera
+                </li>
+                <li className="flex items-center gap-2">
+                  <span className="inline-flex h-2 w-2 rounded-full bg-accent" />
+                  Relaciones personales
+                </li>
+                <li className="flex items-center gap-2">
+                  <span className="inline-flex h-2 w-2 rounded-full bg-accent" />
+                  Manejo del estrés
+                </li>
+                <li className="flex items-center gap-2">
+                  <span className="inline-flex h-2 w-2 rounded-full bg-accent" />
+                  Crecimiento personal
+                </li>
               </ul>
-              <p className="text-slate-600">Usa la aplicación para recibir consejos rápidos y amigables sobre cualquier situación personal o profesional.</p>
+            </div>
+
+            <div className="rounded-2xl border border-border bg-card p-6 shadow-sm hover:shadow-md transition-shadow">
+              <h3 className="mb-4 text-sm font-semibold uppercase tracking-wide text-primary">
+                Cómo funciona
+              </h3>
+              <ol className="space-y-2 text-xs text-muted-foreground">
+                <li className="flex gap-2">
+                  <span className="inline-flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">
+                    1
+                  </span>
+                  Escribe tu pregunta
+                </li>
+                <li className="flex gap-2">
+                  <span className="inline-flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">
+                    2
+                  </span>
+                  El coach analiza
+                </li>
+                <li className="flex gap-2">
+                  <span className="inline-flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">
+                    3
+                  </span>
+                  Recibes consejo
+                </li>
+              </ol>
             </div>
           </div>
+
+          {/* Chat Area */}
+          <div className="order-1 lg:order-2">
+            <div className="rounded-2xl border border-border bg-card shadow-xl">
+              <AdviceForm />
+            </div>
+          </div>
+        </div>
+
+        {/* Footer */}
+        <div className="mt-12 border-t border-border pt-8 text-center">
+          <p className="text-xs text-muted-foreground">
+            Las respuestas son orientativas. Para asuntos serios, consulta profesionales especializados.
+          </p>
         </div>
       </div>
     </main>
   )
 }
+
 

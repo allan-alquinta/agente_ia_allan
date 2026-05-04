@@ -1,6 +1,7 @@
 'use client'
 
 import { FormEvent, useEffect, useState, useTransition } from 'react'
+import { MessageList } from './message-list'
 
 type ChatMessage = {
   role: 'user' | 'assistant'
@@ -83,70 +84,77 @@ export default function AdviceForm() {
     window.localStorage.removeItem('advice-history')
   }
 
+  // Combine history with current advice for display
+  const displayMessages = [...history]
+  if (advice) {
+    displayMessages.push({ role: 'assistant', content: advice })
+  }
+
   return (
-    <div className="space-y-8">
-      <form onSubmit={handleSubmit} className="space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <label className="block text-sm font-medium text-slate-800">Tu pregunta</label>
-          {history.length > 0 && (
-            <button
-              type="button"
-              onClick={handleReset}
-              className="rounded-full border border-slate-300 bg-white px-4 py-2 text-sm text-slate-700 transition hover:bg-slate-50"
-            >
-              Reiniciar conversación
-            </button>
-          )}
+    <div className="flex h-full flex-col gap-6 p-6">
+      {/* Header */}
+      <div className="flex items-center justify-between">
+        <div>
+          <h2 className="text-lg font-semibold text-foreground">Conversa con tu Coach</h2>
+          <p className="text-xs text-muted-foreground">
+            {history.length > 0 ? `${Math.ceil(history.length / 2)} mensajes en esta sesión` : 'Inicia tu consulta'}
+          </p>
         </div>
+        {history.length > 0 && (
+          <button
+            type="button"
+            onClick={handleReset}
+            className="rounded-lg border border-border bg-secondary/50 px-3 py-1.5 text-xs font-medium text-muted-foreground transition hover:bg-secondary hover:text-foreground"
+          >
+            Limpiar
+          </button>
+        )}
+      </div>
 
-        <textarea
-          value={question}
-          onChange={(event) => setQuestion(event.target.value)}
-          placeholder="¿En qué necesitas ayuda hoy?"
-          className="min-h-[180px] w-full rounded-3xl border border-slate-300 bg-slate-50 px-5 py-4 text-base text-slate-900 shadow-sm outline-none transition focus:border-rose-400 focus:ring-4 focus:ring-rose-100"
+      {/* Messages Area */}
+      <div className="flex-1 overflow-y-auto rounded-xl bg-secondary/20 p-4">
+        <MessageList
+          messages={history.slice(-10)}
+          isLoading={isPending && !advice}
         />
+      </div>
 
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-sm text-slate-600">Recibirás una respuesta breve y práctica en segundos.</p>
+      {/* Error Display */}
+      {error && (
+        <div className="rounded-lg border border-destructive/50 bg-destructive/10 p-3 text-sm text-destructive">
+          {error}
+        </div>
+      )}
+
+      {/* Input Form */}
+      <form onSubmit={handleSubmit} className="space-y-3">
+        <div className="flex flex-col gap-2 sm:flex-row sm:gap-2">
+          <textarea
+            value={question}
+            onChange={(event) => setQuestion(event.target.value)}
+            placeholder="Escribe tu pregunta aquí..."
+            className="flex-1 resize-none rounded-lg border border-input bg-background px-4 py-3 text-sm text-foreground placeholder-muted-foreground transition outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+            rows={2}
+          />
           <button
             type="submit"
-            className="inline-flex items-center justify-center rounded-full bg-rose-500 px-6 py-3 text-white transition hover:bg-rose-600 disabled:cursor-not-allowed disabled:opacity-60"
             disabled={isPending}
+            className="inline-flex items-center justify-center rounded-lg bg-primary px-6 py-3 font-medium text-primary-foreground transition hover:bg-primary/90 disabled:opacity-60 disabled:cursor-not-allowed h-fit"
           >
-            {isPending ? 'Generando...' : 'Obtener asesoramiento'}
+            {isPending ? (
+              <>
+                <span className="inline-flex h-4 w-4 animate-spin rounded-full border-2 border-primary-foreground border-t-transparent mr-2" />
+                Pensando...
+              </>
+            ) : (
+              'Enviar'
+            )}
           </button>
         </div>
+        <p className="text-xs text-muted-foreground text-center sm:text-left">
+          Recuerda: para asuntos serios, consulta con profesionales especializados.
+        </p>
       </form>
-
-      {history.length > 0 && (
-        <div className="space-y-4 rounded-[2rem] border border-slate-200 bg-slate-50 p-6 text-slate-700 shadow-xl shadow-slate-200/20">
-          <p className="text-sm uppercase tracking-[0.25em] text-rose-500">Historial de conversación</p>
-          <div className="space-y-4">
-            {history.map((item, index) => (
-              <div key={`${item.role}-${index}`} className="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm">
-                <p className="text-xs uppercase tracking-[0.2em] text-slate-400">{item.role === 'user' ? 'Tú' : 'Coach'}</p>
-                <p className="mt-2 text-sm leading-7 text-slate-800">{item.content}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {error && (
-        <div className="rounded-3xl border border-rose-200 bg-rose-50 p-6 text-rose-800">{error}</div>
-      )}
-      {advice ? (
-        <div className="rounded-[2rem] border border-slate-200 bg-slate-950/95 p-8 text-white shadow-xl shadow-slate-950/20">
-          <p className="text-sm uppercase tracking-[0.25em] text-rose-300">Respuesta de tu coach</p>
-          <div className="mt-4 space-y-4 text-lg leading-8">
-            <p>{advice}</p>
-          </div>
-        </div>
-      ) : (
-        <div className="rounded-[2rem] border border-slate-200 bg-slate-50 p-8 text-slate-700">
-          <p className="text-base">Escribe tu pregunta y pulsa <strong>Obtener asesoramiento</strong> para ver la respuesta aquí.</p>
-        </div>
-      )}
     </div>
   )
 }
