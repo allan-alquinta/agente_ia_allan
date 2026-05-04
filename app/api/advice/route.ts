@@ -38,11 +38,15 @@ export async function POST(request: Request) {
   }
 
   const apiKey = process.env.GEMINI_API_KEY
+  console.log('[v0] GEMINI_API_KEY disponible:', !!apiKey)
+  console.log('[v0] API Key length:', apiKey?.length)
 
   if (!apiKey) {
+    console.log('[v0] Usando respuesta local (sin API key)')
     return NextResponse.json({ advice: makeLocalAdvice(question) })
   }
 
+  console.log('[v0] Conectando con Gemini API...')
   const historyText = history
     .map((message) => {
       const speaker = message.role === 'user' ? 'Usuario' : 'Coach'
@@ -81,8 +85,11 @@ export async function POST(request: Request) {
     )
 
     const data = await response.json().catch(() => null)
+    console.log('[v0] Gemini response status:', response.status)
+    
     if (!response.ok) {
       const message = data?.error?.message || `API de Gemini no respondió correctamente (${response.status})`
+      console.log('[v0] Error de Gemini:', message)
       throw new Error(message)
     }
 
@@ -90,9 +97,11 @@ export async function POST(request: Request) {
       data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() ||
       makeLocalAdvice(question)
 
+    console.log('[v0] Respuesta de Gemini obtenida, length:', advice?.length)
     return NextResponse.json({ advice })
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Error inesperado de Gemini.'
+    console.log('[v0] Error en Gemini API:', message)
     return NextResponse.json({ advice: makeLocalAdvice(question), error: `No se pudo usar Gemini: ${message}` })
   }
 }
